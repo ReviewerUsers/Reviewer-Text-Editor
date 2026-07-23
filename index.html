@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reviewer Text Editor — Turn Notes Into Games</title>
+<link rel="icon" href="assets/icons/favicon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="landing">
+  <nav class="landing-nav">
+    <div class="landing-brand">
+      <img src="assets/logo.png" alt="Reviewer Text Editor logo" />
+      <span>Reviewer Text Editor</span>
+    </div>
+    <button id="rte-theme-btn" class="btn btn-ghost btn-sm">☀️ Light</button>
+  </nav>
+
+  <main class="landing-hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Paste. Analyze. Play.</div>
+      <h1>Turn any reviewer text into 8 study games.</h1>
+      <p>
+        Paste your notes, and Reviewer Text Editor automatically extracts key
+        terms and definitions, then builds flashcards, quizzes, and even a
+        crossword — no backend, no sign-up, everything saved right in your
+        browser.
+      </p>
+      <div class="hero-actions">
+        <a id="primary-cta" class="btn btn-primary" href="src/mainpage.html">📋 Paste a New Reviewer</a>
+        <a id="continue-cta" class="btn btn-ghost" href="src/mainpage.html#hub" hidden>▶ Continue Studying</a>
+      </div>
+      <div id="hero-status" class="hero-status" hidden>
+        <span class="dot"></span>
+        <span id="hero-status-text">Saved reviewer found</span>
+      </div>
+
+      <div class="feature-strip">
+        <div class="card">
+          <h3>🧠 Smart Extraction</h3>
+          <p>Detects term–definition pairs automatically from plain pasted text.</p>
+        </div>
+        <div class="card">
+          <h3>🎮 8 Mini-Games</h3>
+          <p>Flashcards, matching, crossword, fill-in-the-blank and more.</p>
+        </div>
+        <div class="card">
+          <h3>💾 Saved Locally</h3>
+          <p>Your reviewer and progress live in your browser — nothing leaves your device.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="landing-footer">Reviewer Text Editor · Pure HTML, CSS &amp; JavaScript · No backend required</footer>
+
+  <script src="db.js"></script>
+  <script src="src/js/storage.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script>
+    RTEUi.initTheme();
+    RTEUi.bindThemeToggle(document.getElementById("rte-theme-btn"));
+
+    if (RTE_ROOT_DB.hasReviewer()) {
+      const summary = RTE_ROOT_DB.getSummary();
+      document.getElementById("primary-cta").textContent = "📋 Paste a Different Reviewer";
+      const continueCta = document.getElementById("continue-cta");
+      continueCta.hidden = false;
+      const statusEl = document.getElementById("hero-status");
+      statusEl.hidden = false;
+      if (summary) {
+        document.getElementById("hero-status-text").textContent =
+          `Saved reviewer with ${summary.termCount} terms — jump back in`;
+      }
+    }
+  </script>
+</body>
+</html>

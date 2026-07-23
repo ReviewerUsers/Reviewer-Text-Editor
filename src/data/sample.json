@@ -1,0 +1,15 @@
+{
+  "sourceText": "Photosynthesis - The process by which plants convert light energy into chemical energy stored in glucose.\nMitochondria - The organelle responsible for producing ATP, the cell's main energy currency.\nOsmosis - The movement of water across a semi-permeable membrane from low to high solute concentration.\nEcosystem - A community of living organisms interacting with their physical environment.\nHomeostasis - The ability of an organism to maintain a stable internal environment despite external changes.\nEnzyme - A protein that speeds up chemical reactions in living organisms without being consumed.\nChromosome - A thread-like structure of nucleic acids and protein found in the nucleus of cells that carries genetic information.\nCellular Respiration - The process cells use to break down glucose and release energy in the form of ATP.\nNatural Selection - The process by which organisms better adapted to their environment tend to survive and reproduce more.\nMolecule - A group of two or more atoms held together by chemical bonds.",
+  "pairs": [
+    { "term": "Photosynthesis", "definition": "The process by which plants convert light energy into chemical energy stored in glucose." },
+    { "term": "Mitochondria", "definition": "The organelle responsible for producing ATP, the cell's main energy currency." },
+    { "term": "Osmosis", "definition": "The movement of water across a semi-permeable membrane from low to high solute concentration." },
+    { "term": "Ecosystem", "definition": "A community of living organisms interacting with their physical environment." },
+    { "term": "Homeostasis", "definition": "The ability of an organism to maintain a stable internal environment despite external changes." },
+    { "term": "Enzyme", "definition": "A protein that speeds up chemical reactions in living organisms without being consumed." },
+    { "term": "Chromosome", "definition": "A thread-like structure of nucleic acids and protein found in the nucleus of cells that carries genetic information." },
+    { "term": "Cellular Respiration", "definition": "The process cells use to break down glucose and release energy in the form of ATP." },
+    { "term": "Natural Selection", "definition": "The process by which organisms better adapted to their environment tend to survive and reproduce more." },
+    { "term": "Molecule", "definition": "A group of two or more atoms held together by chemical bonds." }
+  ]
+}

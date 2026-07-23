@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your Reviewer — Reviewer Text Editor</title>
+<link rel="icon" href="../assets/icons/favicon.png" />
+<link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a class="topbar-brand" href="../index.html">
+        <img src="../assets/logo.png" alt="Reviewer Text Editor logo" />
+        <span>Reviewer Text Editor</span>
+      </a>
+      <div class="topbar-actions">
+        <button id="rte-theme-btn" class="btn btn-ghost btn-sm">☀️ Light</button>
+      </div>
+    </div>
+
+    <!-- ===================== EDITOR VIEW ===================== -->
+    <section id="editor-view">
+      <div class="card editor-card">
+        <h2>📋 Paste your reviewer text</h2>
+        <p class="editor-hint">
+          Best results with one entry per line, formatted as
+          <span class="mono">Term - Definition</span> (also works with
+          <span class="mono">:</span> or <span class="mono">=</span>). No strict format? Paste
+          paragraphs and we'll still try to pull out key terms.
+        </p>
+        <textarea id="reviewer-input" placeholder="Photosynthesis - The process by which plants convert light energy into chemical energy.
+Mitochondria - The organelle responsible for producing ATP, the cell's energy currency.
+Osmosis: The movement of water across a semi-permeable membrane."></textarea>
+        <div class="editor-actions">
+          <button id="analyze-btn" class="btn btn-primary">🔎 Analyze Text</button>
+          <button id="sample-btn" class="btn btn-ghost">✨ Load Sample</button>
+        </div>
+      </div>
+
+      <div id="preview-section" class="card preview-card" hidden>
+        <h3>Extracted Terms (<span id="preview-count">0</span>)</h3>
+        <ul id="preview-list" class="preview-list"></ul>
+        <div class="editor-actions">
+          <button id="save-btn" class="btn btn-primary" disabled>💾 Save &amp; Build Games</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== HUB VIEW ===================== -->
+    <section id="hub-view" hidden>
+      <div class="hub-header">
+        <h2>🎮 Choose a game</h2>
+        <div class="topbar-actions">
+          <button id="edit-reviewer-btn" class="btn btn-ghost btn-sm">✏️ Edit Reviewer</button>
+          <button id="new-reviewer-btn" class="btn btn-ghost btn-sm">➕ New Reviewer</button>
+        </div>
+      </div>
+      <p id="hub-summary" class="hub-summary"></p>
+
+      <div id="hub-grid" class="hub-grid"></div>
+
+      <div class="card settings-card">
+        <h3>⚙️ Settings</h3>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <strong>Timer Mode</strong>
+            <span>Add a per-question countdown in every game</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="timer-toggle" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <strong>Shuffle Answers</strong>
+            <span>Randomize question and choice order each attempt</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="shuffle-toggle" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+        <div class="utility-row">
+          <button id="export-btn" class="btn btn-ghost btn-sm">⬇️ Export Reviewer JSON</button>
+          <label class="file-label btn btn-ghost btn-sm">
+            ⬆️ Import Reviewer
+            <input type="file" id="import-input" accept="application/json" />
+          </label>
+          <button id="clear-btn" class="btn btn-ghost btn-sm">🗑️ Clear Saved Data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+/* game.css — component styles specific to individual mini-games */
+
+.question-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 26px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.question-prompt {
+  font-size: 1.08rem;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.question-prompt .term-highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+.feedback {
+  margin-top: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: none;
+}
+.feedback.show {
+  display: block;
+}
+.feedback.correct {
+  background: rgba(58, 170, 109, 0.12);
+  color: var(--good);
+  border: 1px solid var(--good);
+}
+.feedback.incorrect {
+  background: rgba(214, 69, 69, 0.12);
+  color: var(--bad);
+  border: 1px solid var(--bad);
+}
+
+/* ---------- Choice buttons (Multiple Choice / True-False) ---------- */
+.choice-list {
+  display: grid;
+  gap: 10px;
+}
+.choice-btn {
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font-family: "Inter", sans-serif;
+  font-size: 0.96rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateX(2px);
+}
+.choice-btn.selected-correct {
+  border-color: var(--good);
+  background: rgba(58, 170, 109, 0.14);
+}
+.choice-btn.selected-incorrect {
+  border-color: var(--bad);
+  background: rgba(214, 69, 69, 0.14);
+}
+.choice-btn:disabled {
+  cursor: default;
+}
+
+.tf-choices {
+  display: flex;
+  gap: 12px;
+}
+.tf-choices .choice-btn {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---------- Text-answer input (Fill Blank / Identification / Guess Missing) ---------- */
+.answer-row {
+  display: flex;
+  gap: 10px;
+}
+.answer-row input {
+  flex: 1;
+}
+
+/* ---------- Flashcards ---------- */
+.flashcard-stage {
+  perspective: 1200px;
+  margin-bottom: 20px;
+}
+.flashcard {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.flashcard.flipped {
+  transform: rotateY(180deg);
+}
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  font-size: 1.15rem;
+}
+.flashcard-front {
+  background: var(--card);
+  color: var(--ink);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+.flashcard-back {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: rotateY(180deg);
+  font-weight: 500;
+}
+.flashcard-hint {
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 0.82rem;
+  margin-bottom: 18px;
+}
+.flashcard-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Matching Type ---------- */
+.matching-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.match-col-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+.match-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-alt);
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease;
+}
+.match-item.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent) inset;
+}
+.match-item.matched-correct {
+  border-color: var(--good);
+  background: rgba(58, 170, 109, 0.12);
+  cursor: default;
+}
+.match-item.matched-incorrect {
+  border-color: var(--bad);
+  background: rgba(214, 69, 69, 0.12);
+}
+@media (max-width: 560px) {
+  .matching-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Crossword ---------- */
+.crossword-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.crossword-grid {
+  display: grid;
+  gap: 2px;
+  background: var(--card-border);
+  border: 2px solid var(--card-border);
+  width: fit-content;
+  margin: 0 auto;
+}
+.cw-cell {
+  width: 30px;
+  height: 30px;
+  background: var(--card);
+  position: relative;
+}
+.cw-cell.blocked {
+  background: transparent;
+}
+.cw-cell input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 0;
+  border-radius: 0;
+}
+.cw-cell input.correct {
+  color: var(--good);
+}
+.cw-cell input.incorrect {
+  color: var(--bad);
+}
+.cw-number {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 0.55rem;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+.crossword-clues {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.clue-group h4 {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  letter-spacing: 0.08em;
+}
+.clue-group ol {
+  padding-left: 18px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+@media (max-width: 560px) {
+  .crossword-clues {
+    grid-template-columns: 1fr;
+  }
+  .cw-cell {
+    width: 24px;
+    height: 24px;
+  }
+}

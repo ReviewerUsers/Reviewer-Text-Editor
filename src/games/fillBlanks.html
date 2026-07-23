@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fill in the Blank — Reviewer Text Editor</title>
+<link rel="icon" href="../../assets/icons/favicon.png" />
+<link rel="stylesheet" href="../css/main.css" />
+<link rel="stylesheet" href="../css/game.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div id="game-header"></div>
+    <div id="game-body"></div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/generator.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/score.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    (function () {
+      const reviewer = RTEUi.requireReviewerOrRedirect("../mainpage.html");
+      if (!reviewer) return;
+
+      RTEUi.initTheme();
+      const header = document.getElementById("game-header");
+      const body = document.getElementById("game-body");
+      const settings = RTE.getSettings();
+
+      let questions = RTEGenerator.generateFillBlank(reviewer.pairs, Math.min(10, reviewer.pairs.length));
+      if (settings.shuffle) questions = RTEGenerator.shuffle(questions);
+      let index = 0;
+      const tracker = createScoreTracker();
+
+      RTEGame.renderHeader({ container: header, icon: "✏️", title: "Fill in the Blank", totalQuestions: questions.length });
+
+      function renderQuestion() {
+        if (index >= questions.length) return renderResults();
+        const q = questions[index];
+        RTEGame.updateCounter(index, questions.length);
+        RTEGame.updateScoreChip(tracker);
+        body.innerHTML = `
+          <div class="question-card">
+            <div class="question-prompt">${q.sentence.replace(/_____/g, '<span class="term-highlight">_____</span>')}</div>
+            <div class="answer-row">
+              <input type="text" id="answer-input" placeholder="Type the missing word or phrase..." autocomplete="off" />
+              <button id="submit-btn" class="btn btn-primary">Check</button>
+            </div>
+            <div id="feedback" class="feedback"></div>
+          </div>
+        `;
+        const input = document.getElementById("answer-input");
+        input.focus();
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submit();
+        });
+        document.getElementById("submit-btn").addEventListener("click", submit);
+        RTEGame.maybeStartTimer(25, () => submit(true));
+
+        function submit(timedOut) {
+          RTEGame.stopTimer();
+          document.getElementById("submit-btn").disabled = true;
+          input.disabled = true;
+          const given = input.value.trim();
+          const isCorrect = !timedOut && RTEGame.normalize(given) === RTEGame.normalize(q.answer);
+          tracker.record(isCorrect, {
+            prompt: q.sentence,
+            given: timedOut ? "(time's up)" : given,
+            correct: q.answer,
+          });
+          const fb = document.getElementById("feedback");
+          fb.classList.add("show", isCorrect ? "correct" : "incorrect");
+          fb.textContent = isCorrect ? "✅ Correct!" : `❌ Correct answer: ${q.answer}`;
+          RTEGame.updateScoreChip(tracker);
+          setTimeout(() => {
+            index += 1;
+            renderQuestion();
+          }, 1100);
+        }
+      }
+
+      function renderResults() {
+        RTEGame.updateCounter(questions.length, questions.length);
+        RTEGame.renderResults({
+          container: body,
+          gameId: "fillBlanks",
+          gameTitle: "Fill in the Blank",
+          tracker,
+          onPlayAgain: () => {
+            index = 0;
+            tracker.reset();
+            questions = RTEGenerator.generateFillBlank(reviewer.pairs, Math.min(10, reviewer.pairs.length));
+            if (RTE.getSettings().shuffle) questions = RTEGenerator.shuffle(questions);
+            renderQuestion();
+          },
+        });
+      }
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

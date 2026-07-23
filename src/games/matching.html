@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matching Type — Reviewer Text Editor</title>
+<link rel="icon" href="../../assets/icons/favicon.png" />
+<link rel="stylesheet" href="../css/main.css" />
+<link rel="stylesheet" href="../css/game.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div id="game-header"></div>
+    <div id="game-body"></div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/generator.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/score.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    (function () {
+      const reviewer = RTEUi.requireReviewerOrRedirect("../mainpage.html");
+      if (!reviewer) return;
+
+      RTEUi.initTheme();
+      const header = document.getElementById("game-header");
+      const body = document.getElementById("game-body");
+
+      let round = RTEGenerator.generateMatching(reviewer.pairs, Math.min(6, reviewer.pairs.length));
+      let matchedCount = 0;
+      let selectedTerm = null;
+      const tracker = createScoreTracker();
+      const matchedTerms = new Set();
+
+      RTEGame.renderHeader({ container: header, icon: "🔗", title: "Matching Type", totalQuestions: round.terms.length });
+
+      function renderBoard() {
+        RTEGame.updateCounter(matchedCount, round.terms.length);
+        RTEGame.updateScoreChip(tracker);
+        body.innerHTML = `
+          <div class="question-card">
+            <p class="editor-hint">Tap a term, then tap its matching definition.</p>
+            <div class="matching-grid">
+              <div>
+                <div class="match-col-title">Terms</div>
+                <div id="term-col"></div>
+              </div>
+              <div>
+                <div class="match-col-title">Definitions</div>
+                <div id="def-col"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        const termCol = document.getElementById("term-col");
+        const defCol = document.getElementById("def-col");
+
+        round.terms.forEach((term) => {
+          const el = document.createElement("div");
+          el.className = "match-item";
+          el.textContent = term;
+          el.dataset.term = term;
+          if (matchedTerms.has(term)) el.classList.add("matched-correct");
+          el.addEventListener("click", () => onSelectTerm(term, el));
+          termCol.appendChild(el);
+        });
+
+        round.definitions.forEach((def) => {
+          const el = document.createElement("div");
+          el.className = "match-item";
+          el.textContent = def;
+          el.dataset.def = def;
+          const alreadyMatched = [...matchedTerms].some((t) => round.answerKey[t] === def);
+          if (alreadyMatched) el.classList.add("matched-correct");
+          el.addEventListener("click", () => onSelectDef(def, el));
+          defCol.appendChild(el);
+        });
+      }
+
+      function onSelectTerm(term, el) {
+        if (matchedTerms.has(term)) return;
+        document.querySelectorAll("[data-term]").forEach((n) => n.classList.remove("selected"));
+        selectedTerm = term;
+        el.classList.add("selected");
+      }
+
+      function onSelectDef(def, el) {
+        if (!selectedTerm) return;
+        const correctDef = round.answerKey[selectedTerm];
+        const isCorrect = def === correctDef;
+        const termEl = document.querySelector(`[data-term="${CSS.escape(selectedTerm)}"]`);
+        if (isCorrect) {
+          matchedTerms.add(selectedTerm);
+          matchedCount += 1;
+          termEl.classList.remove("selected");
+          termEl.classList.add("matched-correct");
+          el.classList.add("matched-correct");
+          tracker.record(true, { prompt: selectedTerm, given: def, correct: correctDef });
+        } else {
+          el.classList.add("matched-incorrect");
+          setTimeout(() => el.classList.remove("matched-incorrect"), 500);
+          tracker.record(false, { prompt: selectedTerm, given: def, correct: correctDef });
+        }
+        selectedTerm = null;
+        RTEGame.updateCounter(matchedCount, round.terms.length);
+        RTEGame.updateScoreChip(tracker);
+        if (matchedCount >= round.terms.length) {
+          setTimeout(renderResults, 700);
+        }
+      }
+
+      function renderResults() {
+        RTEGame.renderResults({
+          container: body,
+          gameId: "matching",
+          gameTitle: "Matching Type",
+          tracker,
+          onPlayAgain: () => {
+            matchedCount = 0;
+            selectedTerm = null;
+            matchedTerms.clear();
+            tracker.reset();
+            round = RTEGenerator.generateMatching(reviewer.pairs, Math.min(6, reviewer.pairs.length));
+            renderBoard();
+          },
+        });
+      }
+
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>

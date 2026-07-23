@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>True or False — Reviewer Text Editor</title>
+<link rel="icon" href="../../assets/icons/favicon.png" />
+<link rel="stylesheet" href="../css/main.css" />
+<link rel="stylesheet" href="../css/game.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div id="game-header"></div>
+    <div id="game-body"></div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/generator.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/score.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    (function () {
+      const reviewer = RTEUi.requireReviewerOrRedirect("../mainpage.html");
+      if (!reviewer) return;
+
+      RTEUi.initTheme();
+      const header = document.getElementById("game-header");
+      const body = document.getElementById("game-body");
+      const settings = RTE.getSettings();
+
+      let questions = RTEGenerator.generateTrueFalse(reviewer.pairs, Math.min(10, reviewer.pairs.length));
+      if (settings.shuffle) questions = RTEGenerator.shuffle(questions);
+      let index = 0;
+      const tracker = createScoreTracker();
+
+      RTEGame.renderHeader({ container: header, icon: "✅", title: "True or False", totalQuestions: questions.length });
+
+      function renderQuestion() {
+        if (index >= questions.length) return renderResults();
+        const q = questions[index];
+        RTEGame.updateCounter(index, questions.length);
+        RTEGame.updateScoreChip(tracker);
+        body.innerHTML = `
+          <div class="question-card">
+            <div class="question-prompt"><span class="term-highlight">${q.term}</span> — ${q.statement}</div>
+            <div class="tf-choices">
+              <button class="choice-btn" data-val="true">✅ True</button>
+              <button class="choice-btn" data-val="false">❌ False</button>
+            </div>
+            <div id="feedback" class="feedback"></div>
+          </div>
+        `;
+        const btns = Array.from(document.querySelectorAll(".choice-btn"));
+        btns.forEach((btn) => btn.addEventListener("click", () => submit(btn.dataset.val === "true", btns)));
+        RTEGame.maybeStartTimer(15, () => submit(null, btns, true));
+
+        function submit(userAnswer, btns, timedOut) {
+          RTEGame.stopTimer();
+          btns.forEach((b) => (b.disabled = true));
+          const isCorrect = !timedOut && userAnswer === q.answer;
+          btns.forEach((b) => {
+            const val = b.dataset.val === "true";
+            if (val === q.answer) b.classList.add("selected-correct");
+            else if (val === userAnswer) b.classList.add("selected-incorrect");
+          });
+          tracker.record(isCorrect, {
+            prompt: `${q.term} — ${q.statement}`,
+            given: timedOut ? "(time's up)" : userAnswer ? "True" : "False",
+            correct: q.answer ? "True" : "False",
+          });
+          const fb = document.getElementById("feedback");
+          fb.classList.add("show", isCorrect ? "correct" : "incorrect");
+          fb.textContent = isCorrect ? "✅ Correct!" : `❌ That statement was ${q.answer ? "True" : "False"}.`;
+          RTEGame.updateScoreChip(tracker);
+          setTimeout(() => {
+            index += 1;
+            renderQuestion();
+          }, 1100);
+        }
+      }
+
+      function renderResults() {
+        RTEGame.updateCounter(questions.length, questions.length);
+        RTEGame.renderResults({
+          container: body,
+          gameId: "trueFalse",
+          gameTitle: "True or False",
+          tracker,
+          onPlayAgain: () => {
+            index = 0;
+            tracker.reset();
+            questions = RTEGenerator.generateTrueFalse(reviewer.pairs, Math.min(10, reviewer.pairs.length));
+            if (RTE.getSettings().shuffle) questions = RTEGenerator.shuffle(questions);
+            renderQuestion();
+          },
+        });
+      }
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

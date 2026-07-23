@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Crossword — Reviewer Text Editor</title>
+<link rel="icon" href="../../assets/icons/favicon.png" />
+<link rel="stylesheet" href="../css/main.css" />
+<link rel="stylesheet" href="../css/game.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div id="game-header"></div>
+    <div id="game-body"></div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/generator.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/score.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    (function () {
+      const reviewer = RTEUi.requireReviewerOrRedirect("../mainpage.html");
+      if (!reviewer) return;
+      if (reviewer.pairs.length < 3) {
+        document.body.innerHTML = '<div class="game-shell"><div class="card" style="padding:24px;text-align:center">Crossword needs at least 3 terms in your reviewer. <br><br><a class="btn btn-primary" href="../mainpage.html">Add more terms</a></div></div>';
+        return;
+      }
+
+      RTEUi.initTheme();
+      const header = document.getElementById("game-header");
+      const body = document.getElementById("game-body");
+
+      let cw = RTEGenerator.generateCrossword(reviewer.pairs, Math.min(8, reviewer.pairs.length));
+      const tracker = createScoreTracker();
+
+      RTEGame.renderHeader({ container: header, icon: "🧩", title: "Crossword", totalQuestions: cw.clues.length });
+      RTEGame.updateCounter(0, cw.clues.length);
+
+      function buildCellMap() {
+        const map = {};
+        const numbers = {};
+        cw.clues.forEach((c) => {
+          numbers[`${c.row},${c.col}`] = c.number;
+          for (let k = 0; k < c.length; k++) {
+            const r = c.dir === "V" ? c.row + k : c.row;
+            const col = c.dir === "H" ? c.col + k : c.col;
+            map[`${r},${col}`] = c.answer[k];
+          }
+        });
+        return { map, numbers };
+      }
+
+      function renderBoard() {
+        const { map, numbers } = buildCellMap();
+        let gridHtml = `<div class="crossword-grid" style="grid-template-columns:repeat(${cw.cols},32px);grid-template-rows:repeat(${cw.rows},32px)">`;
+        for (let r = 0; r < cw.rows; r++) {
+          for (let c = 0; c < cw.cols; c++) {
+            const key = `${r},${c}`;
+            if (map[key]) {
+              const num = numbers[key] ? `<span class="cw-number">${numbers[key]}</span>` : "";
+              gridHtml += `<div class="cw-cell" data-key="${key}">${num}<input maxlength="1" data-r="${r}" data-c="${c}" autocomplete="off" /></div>`;
+            } else {
+              gridHtml += `<div class="cw-cell blocked"></div>`;
+            }
+          }
+        }
+        gridHtml += `</div>`;
+
+        const acrossClues = cw.clues.filter((c) => c.dir === "H");
+        const downClues = cw.clues.filter((c) => c.dir === "V");
+        const clueListHtml = (list) =>
+          list.length
+            ? `<ol>${list.map((c) => `<li>${c.clue} <span class="mono" style="color:var(--ink-dim)">(${c.length})</span></li>`).join("")}</ol>`
+            : `<p style="color:var(--ink-dim);font-size:0.85rem">None</p>`;
+
+        body.innerHTML = `
+          <div class="question-card">
+            <div class="crossword-wrap">
+              ${gridHtml}
+              <div class="crossword-clues">
+                <div class="clue-group"><h4>Across</h4>${clueListHtml(acrossClues)}</div>
+                <div class="clue-group"><h4>Down</h4>${clueListHtml(downClues)}</div>
+              </div>
+              <div class="editor-actions" style="justify-content:center">
+                <button id="check-btn" class="btn btn-primary">✅ Check Answers</button>
+              </div>
+              <div id="feedback" class="feedback" style="text-align:center"></div>
+            </div>
+          </div>
+        `;
+
+        const inputs = Array.from(document.querySelectorAll(".cw-cell input"));
+        inputs.forEach((inp) => {
+          inp.addEventListener("input", () => {
+            inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "");
+            if (inp.value) {
+              const r = parseInt(inp.dataset.r, 10);
+              const c = parseInt(inp.dataset.c, 10);
+              const next =
+                document.querySelector(`input[data-r="${r}"][data-c="${c + 1}"]`) ||
+                document.querySelector(`input[data-r="${r + 1}"][data-c="${c}"]`);
+              if (next) next.focus();
+            }
+          });
+        });
+
+        document.getElementById("check-btn").addEventListener("click", checkAnswers);
+      }
+
+      function checkAnswers() {
+        let correctWords = 0;
+        cw.clues.forEach((clue) => {
+          let given = "";
+          let allFilled = true;
+          for (let k = 0; k < clue.length; k++) {
+            const r = clue.dir === "V" ? clue.row + k : clue.row;
+            const c = clue.dir === "H" ? clue.col + k : clue.col;
+            const inp = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+            const val = inp ? inp.value : "";
+            if (!val) allFilled = false;
+            given += val || " ";
+          }
+          const isCorrect = given === clue.answer;
+          if (isCorrect) correctWords += 1;
+          for (let k = 0; k < clue.length; k++) {
+            const r = clue.dir === "V" ? clue.row + k : clue.row;
+            const c = clue.dir === "H" ? clue.col + k : clue.col;
+            const inp = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+            if (inp && allFilled) {
+              inp.classList.toggle("correct", isCorrect);
+              inp.classList.toggle("incorrect", !isCorrect);
+            }
+          }
+        });
+
+        tracker.reset();
+        cw.clues.forEach((clue) => {
+          let given = "";
+          for (let k = 0; k < clue.length; k++) {
+            const r = clue.dir === "V" ? clue.row + k : clue.row;
+            const c = clue.dir === "H" ? clue.col + k : clue.col;
+            const inp = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+            given += (inp ? inp.value : "") || "_";
+          }
+          tracker.record(given === clue.answer, { prompt: clue.clue, given, correct: clue.answer });
+        });
+
+        RTEGame.updateCounter(correctWords, cw.clues.length);
+        const fb = document.getElementById("feedback");
+        fb.classList.add("show", correctWords === cw.clues.length ? "correct" : "incorrect");
+        fb.textContent = `${correctWords} / ${cw.clues.length} words correct`;
+
+        if (correctWords === cw.clues.length) {
+          setTimeout(renderResults, 900);
+        }
+      }
+
+      function renderResults() {
+        RTEGame.renderResults({
+          container: body,
+          gameId: "crossword",
+          gameTitle: "Crossword",
+          tracker,
+          onPlayAgain: () => {
+            cw = RTEGenerator.generateCrossword(reviewer.pairs, Math.min(8, reviewer.pairs.length));
+            RTEGame.updateCounter(0, cw.clues.length);
+            renderBoard();
+          },
+        });
+      }
+
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>

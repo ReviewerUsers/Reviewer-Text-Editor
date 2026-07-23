@@ -1,0 +1,571 @@
+/* main.css — design tokens + shared components for Reviewer Text Editor */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap");
+
+:root,
+[data-theme="dark"] {
+  --ink: #f3f0e6;
+  --ink-dim: #b7b3c6;
+  --bg: #12141f;
+  --bg-alt: #181b2b;
+  --card: #1b1f3b;
+  --card-border: #2c3055;
+  --paper: #f7f3e8;
+  --accent: #f2b705;
+  --accent-ink: #1b1f3b;
+  --good: #3aaa6d;
+  --bad: #d64545;
+  --line: #33375a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] {
+  --ink: #1b1f3b;
+  --ink-dim: #55597e;
+  --bg: #f7f3e8;
+  --bg-alt: #efe9d8;
+  --card: #ffffff;
+  --card-border: #e4ddc8;
+  --paper: #fffdf7;
+  --accent: #d97706;
+  --accent-ink: #ffffff;
+  --good: #1f8b52;
+  --bad: #c23b3b;
+  --line: #e4ddc8;
+  --shadow: 0 10px 24px rgba(27, 31, 59, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  min-height: 100vh;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-weight: 600;
+  margin: 0 0 0.4em;
+  letter-spacing: -0.01em;
+}
+
+.mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+a {
+  color: inherit;
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.18);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.18);
+  transform: translateY(-2px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--card-border);
+}
+.btn-ghost:hover {
+  border-color: var(--accent);
+}
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Card ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Form elements ---------- */
+textarea,
+input[type="text"],
+input[type="file"] {
+  font-family: "Inter", sans-serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--bg-alt);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  width: 100%;
+}
+textarea:focus,
+input:focus,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Progress bar ---------- */
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bg-alt);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  transition: width 0.35s ease;
+}
+
+/* ---------- Toast ---------- */
+.toast-holder {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 999;
+}
+.toast {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--ink);
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  font-size: 0.88rem;
+}
+.toast-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.toast-error {
+  border-color: var(--bad);
+}
+.toast-success {
+  border-color: var(--good);
+}
+
+/* ---------- Game shell header (shared across all games) ---------- */
+.game-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 18px 60px;
+}
+.game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.game-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.game-icon {
+  font-size: 1.3rem;
+}
+.game-meta {
+  margin-bottom: 22px;
+}
+.meta-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.meta-chip {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--ink-dim);
+  padding: 5px 10px;
+  border-radius: 99px;
+}
+.meta-chip-score {
+  color: var(--good);
+}
+.meta-chip-timer {
+  color: var(--bad);
+}
+
+/* ---------- Results screen ---------- */
+.results-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.results-badge {
+  font-size: 2.4rem;
+}
+.results-stats {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  margin: 18px 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+.stat-num {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.results-progress {
+  height: 10px;
+  margin: 4px 0 22px;
+}
+.review-heading {
+  text-align: left;
+  margin-top: 8px;
+}
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.review-item {
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg-alt);
+}
+.review-q {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.review-answer {
+  font-size: 0.86rem;
+}
+.review-answer span {
+  color: var(--ink-dim);
+  margin-right: 4px;
+}
+.review-answer.wrong {
+  color: var(--bad);
+}
+.review-answer.right {
+  color: var(--good);
+}
+.review-empty {
+  text-align: center;
+  color: var(--good);
+}
+.results-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .game-top {
+    flex-wrap: wrap;
+  }
+  .results-stats {
+    gap: 20px;
+  }
+}
+
+/* ---------- Mainpage: top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+}
+.topbar-brand img {
+  width: 30px;
+  height: 30px;
+}
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------- Editor view ---------- */
+.editor-card {
+  padding: 26px;
+  margin-bottom: 20px;
+}
+.editor-card textarea {
+  min-height: 220px;
+  resize: vertical;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.editor-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.editor-hint {
+  color: var(--ink-dim);
+  font-size: 0.82rem;
+  margin-top: 10px;
+}
+.preview-card {
+  padding: 22px 26px;
+}
+.preview-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.preview-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  border: 1px solid var(--card-border);
+  background: var(--bg-alt);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.term-tag {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.def-text {
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+}
+
+/* ---------- Hub view ---------- */
+.hub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hub-summary {
+  color: var(--ink-dim);
+  font-size: 0.88rem;
+  margin-bottom: 22px;
+}
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 30px;
+}
+.hub-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 18px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.hub-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.hub-card-icon {
+  font-size: 1.6rem;
+}
+.hub-card-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  color: var(--good);
+  background: rgba(58, 170, 109, 0.12);
+  border: 1px solid var(--good);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.hub-card-badge-new {
+  color: var(--ink-dim);
+  background: transparent;
+  border-color: var(--card-border);
+}
+.hub-card h3 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.hub-card p {
+  font-size: 0.8rem;
+  color: var(--ink-dim);
+  margin: 0;
+}
+
+.settings-card {
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.settings-row:last-child {
+  border-bottom: none;
+}
+.settings-row-label strong {
+  display: block;
+  font-size: 0.92rem;
+}
+.settings-row-label span {
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--card-border);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.switch-track::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+.switch input:checked + .switch-track {
+  background: var(--accent);
+}
+.switch input:checked + .switch-track::before {
+  transform: translateX(18px);
+}
+.utility-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.file-label input {
+  display: none;
+}

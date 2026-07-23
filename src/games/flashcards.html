@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flashcards — Reviewer Text Editor</title>
+<link rel="icon" href="../../assets/icons/favicon.png" />
+<link rel="stylesheet" href="../css/main.css" />
+<link rel="stylesheet" href="../css/game.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <div id="game-header"></div>
+    <div id="game-body"></div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/generator.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/score.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    (function () {
+      const reviewer = RTEUi.requireReviewerOrRedirect("../mainpage.html");
+      if (!reviewer) return;
+
+      RTEUi.initTheme();
+      const header = document.getElementById("game-header");
+      const body = document.getElementById("game-body");
+      const settings = RTE.getSettings();
+
+      let cards = RTEGenerator.generateFlashcards(reviewer.pairs);
+      if (settings.shuffle) cards = RTEGenerator.shuffle(cards);
+      let index = 0;
+      let flipped = false;
+      const tracker = createScoreTracker();
+
+      RTEGame.renderHeader({ container: header, icon: "🃏", title: "Flashcards", totalQuestions: cards.length });
+
+      function renderCard() {
+        if (index >= cards.length) return renderResults();
+        flipped = false;
+        const c = cards[index];
+        RTEGame.updateCounter(index, cards.length);
+        RTEGame.updateScoreChip(tracker);
+        body.innerHTML = `
+          <p class="flashcard-hint">Tap the card to flip it. Then mark whether you knew it.</p>
+          <div class="flashcard-stage">
+            <div class="flashcard" id="card">
+              <div class="flashcard-face flashcard-front">${c.front}</div>
+              <div class="flashcard-face flashcard-back">${c.back}</div>
+            </div>
+          </div>
+          <div class="flashcard-controls">
+            <button id="knew-no" class="btn btn-ghost" disabled>😕 Didn't Know</button>
+            <button id="knew-yes" class="btn btn-primary" disabled>🎉 I Knew It</button>
+          </div>
+        `;
+        const cardEl = document.getElementById("card");
+        const yesBtn = document.getElementById("knew-yes");
+        const noBtn = document.getElementById("knew-no");
+        cardEl.addEventListener("click", () => {
+          flipped = !flipped;
+          cardEl.classList.toggle("flipped", flipped);
+          yesBtn.disabled = !flipped;
+          noBtn.disabled = !flipped;
+        });
+        yesBtn.addEventListener("click", () => mark(true));
+        noBtn.addEventListener("click", () => mark(false));
+
+        function mark(knew) {
+          tracker.record(knew, { prompt: c.front, given: knew ? "Knew it" : "Didn't know", correct: c.back });
+          index += 1;
+          renderCard();
+        }
+      }
+
+      function renderResults() {
+        RTEGame.updateCounter(cards.length, cards.length);
+        RTEGame.renderResults({
+          container: body,
+          gameId: "flashcards",
+          gameTitle: "Flashcards",
+          tracker,
+          onPlayAgain: () => {
+            index = 0;
+            tracker.reset();
+            cards = RTEGenerator.generateFlashcards(reviewer.pairs);
+            if (RTE.getSettings().shuffle) cards = RTEGenerator.shuffle(cards);
+            renderCard();
+          },
+        });
+      }
+
+      renderCard();
+    })();
+  </script>
+</body>
+</html>
